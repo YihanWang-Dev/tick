@@ -167,6 +167,32 @@ docker run -d --name tsp -p 127.0.0.1:3018:3018 --env-file .env \
 
 [部署、升级与低配环境](./docs/deployment.md)　 [配置说明](./docs/configuration.md)　 [访问密码](./docs/deploy-password.md)
 
+### Windows 源码桌面端
+
+安装 Python 3.11+、Node.js 20+、uv 和 pnpm 后，在仓库根目录运行（仅对可信源码使用 `Bypass`，不修改持久执行策略）：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-desktop.ps1
+```
+
+脚本首次启动会安装前端依赖并构建页面，每次启动同步 Python 桌面依赖，再打开独立桌面窗口；不需要同时运行 `dev.ps1` 或 `pnpm dev`。已存在 `frontend/dist/index.html` 时复用构建；修改前端或更新源码后，添加 `-Rebuild` 重新安装前端依赖并构建：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-desktop.ps1 -Rebuild
+```
+
+创建桌面快捷方式（使用 `brand/icon.ico` 图标，自动识别 Windows 桌面目录）：
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\create-desktop-shortcut.ps1
+```
+
+以后双击桌面的 **TSP Desktop** 即可启动。快捷方式保留控制台以便查看安装进度和错误；先关闭 TSP 窗口，再关闭控制台。请先停止使用同一数据目录的 `dev.ps1` 等后端实例。脚本不会结束其他进程，也不会迁移或覆盖用户数据。快捷方式已存在时默认拒绝覆盖；确认要替换时给创建命令添加 `-Force`。仓库移动后也需重新创建快捷方式。组织组策略限制不能被进程级 `Bypass` 覆盖。
+
+构建期间临时文件写入仓库内 `frontend/node_modules/.cache/tsp-build-temp`，避免杀毒或清理软件锁定系统 `%TEMP%` 导致 esbuild 报 `remove ...: Access is denied.`；构建失败会自动重试一次，仍失败时请检查安全软件，或手动执行 `pnpm build` 查看完整日志。
+
+若 Windows 把仓库目录标记为 Internet 区域，.NET Framework 会拒绝从该目录加载程序集，`pywebview` 因此报 `Failed to resolve Python.Runtime.Loader.Initialize`。脚本启动前会检测这一点，失败时改用仓库外的虚拟环境 `%LOCALAPPDATA%\tick-desktop\venv`（只创建一次，之后复用），并在控制台提示 `This folder blocks .NET assembly loading`。此时数据目录仍是仓库内的 `data/`；把仓库移到未被标记的目录后可回到默认的 `backend/.venv`。
+
 <a id="install-ai"></a>
 
 <details>

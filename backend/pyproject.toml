@@ -65,6 +65,9 @@ backtest = []
 # 启用:`uv sync --extra desktop`
 desktop = [
     "pywebview>=5.0",
+    # pythonnet 3.1.0 的 netfx 加载器失效（"Failed to resolve Python.Runtime.Loader.Initialize"），
+    # Windows 桌面窗口无法启动；固定到 3.0.x，待上游修复后放开。
+    "pythonnet>=3.0.5,<3.1; sys_platform == 'win32'",
     "tivelo-extensions[linux-desktop]>=0.1.0a1,<0.2; sys_platform == 'linux'",
 ]
 
